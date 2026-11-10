@@ -70,7 +70,7 @@ DATABASE_URL=postgresql://postgres:your_password@localhost:5432/inventory_db
 cd backend
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install fastapi uvicorn sqlalchemy psycopg2-binary pydantic python-dotenv
+pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 API runs at `http://localhost:8000` (docs at `http://localhost:8000/docs`).

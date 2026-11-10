@@ -7,6 +7,7 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     async function loadProduct() {
@@ -27,8 +28,10 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
 
   const handleDelete = async () => {
     if (!product || deleting) return;
-    const confirmed = window.confirm(`Delete "${product.name}"?`);
-    if (!confirmed) return;
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
 
     try {
       setDeleting(true);
@@ -36,8 +39,9 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
       if (onProductDeleted) onProductDeleted(product.id);
       onClose();
     } catch (err) {
-      alert(err.message || 'Failed to delete product');
+      setError(err.message || 'Failed to delete product');
       setDeleting(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -125,14 +129,47 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
 
         {product && !loading && (
           <div className="modal-footer">
-            <button className="btn btn-danger btn-sm" onClick={handleDelete} disabled={deleting}>
-              <Trash2 size={13} />
-              {deleting ? 'Deleting...' : 'Delete'}
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={() => onEdit(product)}>
-              <Edit3 size={13} />
-              Edit
-            </button>
+            {confirmDelete ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  <Trash2 size={13} />
+                  {deleting ? 'Deleting...' : 'Confirm Delete'}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  <Trash2 size={13} />
+                  Delete
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => onEdit(product)}
+                >
+                  <Edit3 size={13} />
+                  Edit
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>

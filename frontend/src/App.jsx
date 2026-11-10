@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Package, Plus, Check, ArrowUpRight } from 'lucide-react';
+import { Package, Plus, Check, ArrowUpRight, AlertCircle } from 'lucide-react';
 import Home from './components/Home';
 import ProductList from './components/ProductList';
 import ProductDetail from './components/ProductDetail';
@@ -34,8 +34,8 @@ export default function App() {
   const [modal, setModal] = useState({ type: null, productId: null, product: null });
   const [toast, setToast] = useState(null);
 
-  const showToast = useCallback((message) => {
-    setToast(message);
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type });
     setTimeout(() => {
       setToast(null);
     }, 3000);
@@ -87,7 +87,7 @@ export default function App() {
       setProducts((prev) => prev.map((p) => (p.id === productId ? updated : p)));
       showToast('Restocked +10 units');
     } catch (err) {
-      alert(err.message || 'Restock failed');
+      showToast(err.message || 'Restock failed', 'error');
     } finally {
       setRestockingId(null);
     }
@@ -260,9 +260,13 @@ export default function App() {
 
       {/* Toast Notification */}
       {toast && (
-        <div className="toast">
-          <Check size={14} style={{ color: 'var(--success)' }} />
-          <span>{toast}</span>
+        <div className="toast" style={toast.type === 'error' ? { borderColor: 'var(--danger)' } : undefined}>
+          {toast.type === 'error' ? (
+            <AlertCircle size={14} style={{ color: 'var(--danger)' }} />
+          ) : (
+            <Check size={14} style={{ color: 'var(--success)' }} />
+          )}
+          <span>{toast.message}</span>
         </div>
       )}
     </div>
