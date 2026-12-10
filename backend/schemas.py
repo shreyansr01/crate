@@ -24,6 +24,3 @@ class ProductResponse(ProductBase):
     id: int
 
     model_config = ConfigDict(from_attributes=True)
-
-
-Product = ProductResponse

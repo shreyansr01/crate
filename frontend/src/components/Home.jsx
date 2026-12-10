@@ -1,5 +1,6 @@
 import React from 'react';
 import { Package, RefreshCw, AlertTriangle, AlertCircle } from 'lucide-react';
+import StockBadge from './StockBadge';
 
 export default function Home({ products, loading, onViewChange, onSelectProduct, onRestockProduct, restockingId }) {
   if (loading && products.length === 0) {
@@ -83,7 +84,6 @@ export default function Home({ products, loading, onViewChange, onSelectProduct,
               </thead>
               <tbody>
                 {attentionItems.map((product) => {
-                  const isOut = product.quantity === 0;
                   const isRestocking = restockingId === product.id;
 
                   return (
@@ -105,9 +105,7 @@ export default function Home({ products, loading, onViewChange, onSelectProduct,
                         ${parseFloat(product.price).toFixed(2)}
                       </td>
                       <td>
-                        <span className={`badge ${isOut ? 'badge-danger' : 'badge-warning'} tabular-nums`}>
-                          {isOut ? 'Out of stock' : `${product.quantity} left`}
-                        </span>
+                        <StockBadge quantity={product.quantity} />
                       </td>
                       <td onClick={(e) => e.stopPropagation()}>
                         <button

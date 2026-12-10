@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Search, ChevronUp, ChevronDown, Package, Plus, RefreshCw } from 'lucide-react';
+import StockBadge from './StockBadge';
 
 export default function ProductList({ products, loading, onSelectProduct, onOpenCreate, initialFilter = 'all', onRestockProduct, restockingId }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -55,28 +56,6 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
       <ChevronUp size={12} style={{ color: 'var(--text-primary)', marginLeft: '0.25rem' }} />
     ) : (
       <ChevronDown size={12} style={{ color: 'var(--text-primary)', marginLeft: '0.25rem' }} />
-    );
-  };
-
-  const getStockBadge = (quantity) => {
-    if (quantity === 0) {
-      return (
-        <span className="badge badge-danger tabular-nums">
-          Out of stock
-        </span>
-      );
-    }
-    if (quantity <= 10) {
-      return (
-        <span className="badge badge-warning tabular-nums">
-          {quantity} left
-        </span>
-      );
-    }
-    return (
-      <span className="badge badge-success tabular-nums">
-        {quantity} in stock
-      </span>
     );
   };
 
@@ -155,6 +134,7 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
               <thead>
                 <tr>
                   <th
+                    className="th-sortable"
                     style={{ width: '80px', cursor: 'pointer', userSelect: 'none' }}
                     onClick={() => handleSort('id')}
                   >
@@ -163,6 +143,7 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
                     </span>
                   </th>
                   <th
+                    className="th-sortable"
                     style={{ cursor: 'pointer', userSelect: 'none' }}
                     onClick={() => handleSort('name')}
                   >
@@ -171,6 +152,7 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
                     </span>
                   </th>
                   <th
+                    className="th-sortable"
                     style={{ width: '120px', cursor: 'pointer', userSelect: 'none' }}
                     onClick={() => handleSort('price')}
                   >
@@ -179,6 +161,7 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
                     </span>
                   </th>
                   <th
+                    className="th-sortable"
                     style={{ width: '150px', cursor: 'pointer', userSelect: 'none' }}
                     onClick={() => handleSort('quantity')}
                   >
@@ -211,7 +194,7 @@ export default function ProductList({ products, loading, onSelectProduct, onOpen
                       ${parseFloat(product.price).toFixed(2)}
                     </td>
                     <td>
-                      {getStockBadge(product.quantity)}
+                      <StockBadge quantity={product.quantity} />
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <button

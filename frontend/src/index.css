@@ -332,17 +332,6 @@ input[type=number] {
   transform: translateY(0);
 }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--text-secondary);
-  border-color: transparent;
-}
-
-.btn-ghost:hover {
-  color: var(--text-primary);
-  background: rgba(244, 241, 234, 0.06);
-}
-
 /* Refined Cohesive Delete Button */
 .btn-danger {
   background: rgba(239, 68, 68, 0.09);
@@ -433,12 +422,6 @@ input[type=number] {
 
 .stat-card:hover .stat-header svg {
   opacity: 0.9;
-}
-
-.stat-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
 }
 
 .stat-value {
@@ -533,14 +516,6 @@ input[type=number] {
   color: #ffffff;
 }
 
-.text-right {
-  text-align: right;
-}
-
-.text-left {
-  text-align: left;
-}
-
 .product-name-cell {
   font-weight: 500;
   color: var(--text-primary);
@@ -570,34 +545,19 @@ input[type=number] {
   white-space: nowrap;
 }
 
-.badge-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
 .badge-success {
   background: var(--success-muted);
   color: var(--success);
-}
-.badge-success .badge-dot {
-  background: var(--success);
 }
 
 .badge-warning {
   background: var(--warning-muted);
   color: var(--warning);
 }
-.badge-warning .badge-dot {
-  background: var(--warning);
-}
 
 .badge-danger {
   background: var(--danger-muted);
   color: var(--danger);
-}
-.badge-danger .badge-dot {
-  background: var(--danger);
 }
 
 .badge-neutral {
@@ -738,12 +698,6 @@ input[type=number] {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-}
-
-.modal-title-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .modal-title {

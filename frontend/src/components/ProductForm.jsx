@@ -27,8 +27,8 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
   const validate = () => {
     const errs = {};
     if (!formData.name.trim()) errs.name = 'Product name is required';
-    if (!formData.price || isNaN(formData.price) || parseFloat(formData.price) < 0) {
-      errs.price = 'Price must be 0 or higher';
+    if (!formData.price || isNaN(formData.price) || parseFloat(formData.price) <= 0) {
+      errs.price = 'Price must be greater than 0';
     }
     if (!formData.quantity || isNaN(formData.quantity) || parseInt(formData.quantity, 10) < 0) {
       errs.quantity = 'Quantity must be 0 or higher';
@@ -112,7 +112,7 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
                   name="price"
                   type="number"
                   step="0.01"
-                  min="0"
+                  min="0.01"
                   className="form-input tabular-nums"
                   placeholder="0.00"
                   value={formData.price}

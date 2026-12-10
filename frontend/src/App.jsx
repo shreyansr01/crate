@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Package, Plus, Check, ArrowUpRight, AlertCircle } from 'lucide-react';
 import Home from './components/Home';
 import ProductList from './components/ProductList';
@@ -33,12 +33,25 @@ export default function App() {
   // Modal state: { type: 'detail' | 'create' | 'edit' | null, productId: null, product: null }
   const [modal, setModal] = useState({ type: null, productId: null, product: null });
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
   const showToast = useCallback((message, type = 'success') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ message, type });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
+      toastTimerRef.current = null;
     }, 3000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   const loadData = useCallback(async () => {

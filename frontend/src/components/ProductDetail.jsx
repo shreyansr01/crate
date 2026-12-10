@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Edit3, Trash2 } from 'lucide-react';
 import { getProductById, deleteProduct } from '../services/api';
+import StockBadge from './StockBadge';
 
 export default function ProductDetail({ productId, onClose, onEdit, onProductDeleted }) {
   const [product, setProduct] = useState(null);
@@ -45,28 +46,6 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
     }
   };
 
-  const getStockBadge = (quantity) => {
-    if (quantity === 0) {
-      return (
-        <span className="badge badge-danger tabular-nums">
-          Out of stock
-        </span>
-      );
-    }
-    if (quantity <= 10) {
-      return (
-        <span className="badge badge-warning tabular-nums">
-          Low stock ({quantity})
-        </span>
-      );
-    }
-    return (
-      <span className="badge badge-success tabular-nums">
-        In stock ({quantity})
-      </span>
-    );
-  };
-
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -97,7 +76,7 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
                   <span className="badge badge-neutral tabular-nums">#{product.id}</span>
                 </div>
                 <div>
-                  {getStockBadge(product.quantity)}
+                  <StockBadge quantity={product.quantity} detailed />
                 </div>
               </div>
 

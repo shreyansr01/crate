@@ -77,6 +77,13 @@ app.add_middleware(
 )
 
 
+def get_product_or_404(db: Session, product_id: int) -> models.Product:
+    product = db.query(models.Product).filter(models.Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail=f"Product with id {product_id} not found!")
+    return product
+
+
 @app.get("/")
 def greet():
     return {"message": "Welcome to Crate"}
@@ -84,15 +91,12 @@ def greet():
 
 @app.get("/products", response_model=List[ProductResponse])
 def all_products(db: Session = Depends(get_db)):
-    return db.query(models.Product).all()
+    return db.query(models.Product).order_by(models.Product.id).all()
 
 
 @app.get("/products/{id}", response_model=ProductResponse)
 def products_by_id(id: int, db: Session = Depends(get_db)):
-    product = db.query(models.Product).filter(models.Product.id == id).first()
-    if not product:
-        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
-    return product
+    return get_product_or_404(db, id)
 
 
 @app.post("/products", response_model=ProductResponse, status_code=201)
@@ -106,9 +110,7 @@ def add_products(product: ProductCreate, db: Session = Depends(get_db)):
 
 @app.put("/products/{id}", response_model=ProductResponse)
 def update_products(id: int, product_update: ProductUpdate, db: Session = Depends(get_db)):
-    db_product = db.query(models.Product).filter(models.Product.id == id).first()
-    if not db_product:
-        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
+    db_product = get_product_or_404(db, id)
 
     update_data = product_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -121,9 +123,7 @@ def update_products(id: int, product_update: ProductUpdate, db: Session = Depend
 
 @app.delete("/products/{id}")
 def delete_products(id: int, db: Session = Depends(get_db)):
-    db_product = db.query(models.Product).filter(models.Product.id == id).first()
-    if not db_product:
-        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
+    db_product = get_product_or_404(db, id)
 
     db.delete(db_product)
     db.commit()
@@ -132,13 +132,16 @@ def delete_products(id: int, db: Session = Depends(get_db)):
 
 @app.post("/products/{id}/restock", response_model=ProductResponse)
 def restock_products(id: int, amount: int = 10, db: Session = Depends(get_db)):
-    db_product = db.query(models.Product).filter(models.Product.id == id).first()
-    if db_product is None:
-        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
     if amount <= 0:
         raise HTTPException(status_code=400, detail="Amount must be greater than 0")
 
-    db_product.quantity += amount
+    updated = (
+        db.query(models.Product)
+        .filter(models.Product.id == id)
+        .update({models.Product.quantity: models.Product.quantity + amount}, synchronize_session=False)
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
+
     db.commit()
-    db.refresh(db_product)
-    return db_product
+    return get_product_or_404(db, id)
