@@ -1,20 +1,20 @@
 # Crate
 
-> A minimal inventory management app and REST API built with FastAPI, PostgreSQL, and React.
+> Lightweight inventory tracker and REST API built with FastAPI, PostgreSQL, and React.
 
 | Dashboard | Inventory |
 | :---: | :---: |
 | ![Dashboard](docs/home_page.png) | ![Inventory](docs/all_product_page.png) |
 
-| Product Details | Add / Edit Product |
+| Product details | Add / edit product |
 | :---: | :---: |
-| ![Product Details](docs/product_details_card.png) | ![Add / Edit Product](docs/add_product_page.png) |
+| ![Product details](docs/product_details_card.png) | ![Add / edit product](docs/add_product_page.png) |
 
 ## Features
 
-- **Dashboard Overview**: Live totals for all products, low-stock alerts (`<= 10`), and out-of-stock items.
-- **Inventory Controls**: Instant search, stock-status filters, column sorting, and one-click `+10 Restock`.
-- **Safe API & Persistence**: Pydantic validation, numeric pricing, atomic SQL restocking, and auto-seeded starter data on first run.
+- **Dashboard**: Live totals for all products, low stock (`<= 10`), and out-of-stock items, plus a restock alert list.
+- **Inventory**: Instant search (name, description, or ID), stock-status filters, column sorting, and one-click `Restock +10`.
+- **Validation & Persistence**: Pydantic validation, numeric pricing, atomic SQL restocking, and starter data seeded on first boot.
 - **Interactive Docs**: Built-in Swagger UI at `/docs`.
 
 ## Tech Stack
@@ -32,11 +32,11 @@
 | `POST` | `/products` | Create product |
 | `PUT` | `/products/{id}` | Update product |
 | `DELETE` | `/products/{id}` | Delete product |
-| `POST` | `/products/{id}/restock?amount=10` | Atomically increment stock quantity |
+| `POST` | `/products/{id}/restock?amount=10` | Add stock units (atomic update) |
 
 ## Getting Started
 
-1. **Database** — Create `inventory_db` in PostgreSQL and configure `backend/.env` from [`backend/.env.example`](backend/.env.example):
+1. **Database**: Create `inventory_db` in PostgreSQL and configure `backend/.env` from [`backend/.env.example`](backend/.env.example):
    ```sql
    CREATE DATABASE inventory_db;
    ```
@@ -59,4 +59,4 @@
 
 ---
 
-**Shreyan Sardar** — [Portfolio](https://shreyansr.vercel.app/) · [GitHub](https://github.com/shreyansr01) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)
+**Shreyan Sardar** · [Portfolio](https://shreyansr.vercel.app/) · [GitHub](https://github.com/shreyansr01) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)

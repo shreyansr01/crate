@@ -24,7 +24,7 @@ def seed_db():
                 ),
                 models.Product(
                     name="Wireless Mouse",
-                    description="Ergonomic 2.4GHz wireless mouse with dual-mode bluetooth",
+                    description="Ergonomic 2.4GHz wireless mouse with dual-mode Bluetooth",
                     price=34.50,
                     quantity=15,
                 ),
@@ -42,7 +42,7 @@ def seed_db():
                 ),
                 models.Product(
                     name="Noise Cancelling Headphones",
-                    description="Over-ear wireless headphones with premium ANC and 40h battery life",
+                    description="Over-ear wireless headphones with ANC and 40h battery life",
                     price=199.99,
                     quantity=0,
                 ),
@@ -80,7 +80,7 @@ app.add_middleware(
 def get_product_or_404(db: Session, product_id: int) -> models.Product:
     product = db.query(models.Product).filter(models.Product.id == product_id).first()
     if not product:
-        raise HTTPException(status_code=404, detail=f"Product with id {product_id} not found!")
+        raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
     return product
 
 
@@ -127,7 +127,7 @@ def delete_products(id: int, db: Session = Depends(get_db)):
 
     db.delete(db_product)
     db.commit()
-    return {"message": "Product deleted successfully"}
+    return {"message": "Product deleted"}
 
 
 @app.post("/products/{id}/restock", response_model=ProductResponse)
@@ -141,7 +141,7 @@ def restock_products(id: int, amount: int = 10, db: Session = Depends(get_db)):
         .update({models.Product.quantity: models.Product.quantity + amount}, synchronize_session=False)
     )
     if not updated:
-        raise HTTPException(status_code=404, detail=f"Product with id {id} not found!")
+        raise HTTPException(status_code=404, detail=f"Product {id} not found")
 
     db.commit()
     return get_product_or_404(db, id)

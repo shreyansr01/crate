@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 import { createProduct, updateProduct } from '../services/api';
 
 export default function ProductForm({ productToEdit, onClose, onSaved }) {
@@ -26,12 +26,18 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
 
   const validate = () => {
     const errs = {};
-    if (!formData.name.trim()) errs.name = 'Product name is required';
-    if (!formData.price || isNaN(formData.price) || parseFloat(formData.price) <= 0) {
-      errs.price = 'Price must be greater than 0';
+    const priceVal = Number(formData.price);
+    const qtyRaw = formData.quantity.trim();
+    const qtyVal = Number(qtyRaw);
+
+    if (!formData.name.trim()) errs.name = 'Enter a product name';
+    if (!formData.price.trim() || !Number.isFinite(priceVal) || priceVal <= 0) {
+      errs.price = 'Enter a price above $0';
     }
-    if (!formData.quantity || isNaN(formData.quantity) || parseInt(formData.quantity, 10) < 0) {
-      errs.quantity = 'Quantity must be 0 or higher';
+    if (!qtyRaw || !Number.isFinite(qtyVal) || qtyVal < 0) {
+      errs.quantity = 'Enter 0 or more';
+    } else if (!Number.isInteger(qtyVal)) {
+      errs.quantity = 'Enter a whole number';
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -54,14 +60,14 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
     try {
       if (isEdit) {
         const updated = await updateProduct(productToEdit.id, payload);
-        if (onSaved) onSaved(updated, 'Product updated');
+        if (onSaved) onSaved(updated, 'Changes saved');
       } else {
         const created = await createProduct(payload);
-        if (onSaved) onSaved(created, 'Product added');
+        if (onSaved) onSaved(created, 'Added to inventory');
       }
       onClose();
     } catch (err) {
-      setGeneralError(err.message || 'Operation failed');
+      setGeneralError(err.message || 'Could not save product');
     } finally {
       setSubmitting(false);
     }
@@ -71,17 +77,18 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">{isEdit ? 'Edit Product' : 'Add Product'}</h3>
+          <h3 className="modal-title">{isEdit ? 'Edit product' : 'Add product'}</h3>
           <button className="modal-close-btn" onClick={onClose} aria-label="Close">
             <X size={15} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           <div className="modal-body">
             {generalError && (
-              <div className="form-error" style={{ marginBottom: '0.75rem' }}>
-                {generalError}
+              <div className="form-alert" role="alert">
+                <AlertCircle size={14} style={{ flexShrink: 0, color: 'var(--danger)' }} />
+                <span>{generalError}</span>
               </div>
             )}
 
@@ -94,7 +101,7 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
                 name="name"
                 type="text"
                 className="form-input"
-                placeholder="Product name"
+                placeholder="e.g. Mechanical Keyboard"
                 value={formData.name}
                 onChange={handleChange}
                 autoFocus
@@ -148,7 +155,7 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
                 id="product-description"
                 name="description"
                 className="form-textarea"
-                placeholder="Brief description"
+                placeholder="Specs, model, or notes"
                 value={formData.description}
                 onChange={handleChange}
               />
@@ -160,7 +167,7 @@ export default function ProductForm({ productToEdit, onClose, onSaved }) {
               Cancel
             </button>
             <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
-              {submitting ? 'Saving...' : isEdit ? 'Save' : 'Add Product'}
+              {submitting ? 'Saving...' : isEdit ? 'Save' : 'Add product'}
             </button>
           </div>
         </form>

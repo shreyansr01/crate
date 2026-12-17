@@ -24,15 +24,15 @@ function serializeProduct(productData) {
 }
 
 export function getWelcomeMessage() {
-  return request('/', {}, 'Failed to fetch welcome message from server');
+  return request('/', {}, 'Could not reach server');
 }
 
 export function getProducts() {
-  return request('/products', {}, 'Failed to fetch products');
+  return request('/products', {}, 'Could not load products');
 }
 
 export function getProductById(productId) {
-  return request(`/products/${Number(productId)}`, {}, 'Failed to fetch product details');
+  return request(`/products/${Number(productId)}`, {}, 'Could not load product');
 }
 
 export function createProduct(productData) {
@@ -43,7 +43,7 @@ export function createProduct(productData) {
       headers: { 'Content-Type': 'application/json' },
       body: serializeProduct(productData),
     },
-    'Failed to create product'
+    'Could not add product'
   );
 }
 
@@ -51,7 +51,7 @@ export function restockProduct(productId, amount = 10) {
   return request(
     `/products/${Number(productId)}/restock?amount=${Number(amount)}`,
     { method: 'POST' },
-    'Failed to restock product'
+    'Could not restock product'
   );
 }
 
@@ -63,7 +63,7 @@ export function updateProduct(productId, productData) {
       headers: { 'Content-Type': 'application/json' },
       body: serializeProduct(productData),
     },
-    'Failed to update product'
+    'Could not save changes'
   );
 }
 
@@ -71,6 +71,6 @@ export function deleteProduct(productId) {
   return request(
     `/products/${Number(productId)}`,
     { method: 'DELETE' },
-    'Failed to delete product'
+    'Could not delete product'
   );
 }

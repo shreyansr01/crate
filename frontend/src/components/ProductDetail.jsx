@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { X, Edit3, Trash2 } from 'lucide-react';
+import { X, Edit3, Trash2, AlertCircle } from 'lucide-react';
 import { getProductById, deleteProduct } from '../services/api';
 import StockBadge from './StockBadge';
 
 export default function ProductDetail({ productId, onClose, onEdit, onProductDeleted }) {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -15,11 +16,12 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
       if (!productId) return;
       try {
         setLoading(true);
-        setError(null);
+        setLoadError(null);
+        setActionError(null);
         const data = await getProductById(productId);
         setProduct(data);
       } catch (err) {
-        setError(err.message || 'Product not found');
+        setLoadError(err.message || 'Could not load product');
       } finally {
         setLoading(false);
       }
@@ -30,17 +32,19 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
   const handleDelete = async () => {
     if (!product || deleting) return;
     if (!confirmDelete) {
+      setActionError(null);
       setConfirmDelete(true);
       return;
     }
 
     try {
       setDeleting(true);
+      setActionError(null);
       await deleteProduct(product.id);
       if (onProductDeleted) onProductDeleted(product.id);
       onClose();
     } catch (err) {
-      setError(err.message || 'Failed to delete product');
+      setActionError(err.message || 'Could not delete product');
       setDeleting(false);
       setConfirmDelete(false);
     }
@@ -50,7 +54,7 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">Product Details</h3>
+          <h3 className="modal-title">Product details</h3>
           <button className="modal-close-btn" onClick={onClose} aria-label="Close">
             <X size={15} />
           </button>
@@ -60,20 +64,31 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
           {loading ? (
             <div className="state-container">
               <div className="spinner"></div>
+              <p className="state-subtitle">Loading details...</p>
             </div>
-          ) : error ? (
+          ) : loadError ? (
             <div className="state-container">
-              <p className="state-title">{error}</p>
+              <AlertCircle size={24} style={{ color: 'var(--danger)' }} />
+              <p className="state-title">Could not load product</p>
+              <p className="state-subtitle">
+                {loadError !== 'Could not load product' ? loadError : 'Check your connection or try again.'}
+              </p>
             </div>
           ) : product ? (
             <div className="detail-meta-list">
+              {actionError && (
+                <div className="form-alert" role="alert">
+                  <AlertCircle size={14} style={{ flexShrink: 0, color: 'var(--danger)' }} />
+                  <span>{actionError}</span>
+                </div>
+              )}
               {/* Product title with ID and Stock badge aligned right in a single row */}
               <div className="detail-header-row">
                 <div className="detail-title-group">
                   <h2 className="detail-title">
                     {product.name}
                   </h2>
-                  <span className="badge badge-neutral tabular-nums">#{product.id}</span>
+                  <span className="detail-id tabular-nums">#{product.id}</span>
                 </div>
                 <div>
                   <StockBadge quantity={product.quantity} detailed />
@@ -88,7 +103,9 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
                 </div>
                 <div className="spec-item">
                   <span className="spec-label">Quantity</span>
-                  <span className="spec-value tabular-nums">{product.quantity} units</span>
+                  <span className="spec-value tabular-nums">
+                    {product.quantity} {product.quantity === 1 ? 'unit' : 'units'}
+                  </span>
                 </div>
               </div>
 
@@ -98,7 +115,7 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
                   {product.description ? (
                     product.description
                   ) : (
-                    <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No description.</span>
+                    <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No description added.</span>
                   )}
                 </div>
               </div>
@@ -120,12 +137,12 @@ export default function ProductDetail({ productId, onClose, onEdit, onProductDel
                 </button>
                 <button
                   type="button"
-                  className="btn btn-danger btn-sm"
+                  className="btn btn-danger btn-danger-confirm btn-sm"
                   onClick={handleDelete}
                   disabled={deleting}
                 >
                   <Trash2 size={13} />
-                  {deleting ? 'Deleting...' : 'Confirm Delete'}
+                  {deleting ? 'Deleting...' : 'Delete product'}
                 </button>
               </>
             ) : (
